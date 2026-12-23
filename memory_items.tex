@@ -1,0 +1,404 @@
+% =====================================================================
+%  MEMORY ITEMS - A320
+%  Compila con pdfLaTeX, XeLaTeX o LuaLaTeX (p. ej. en Overleaf).
+%
+%  CÓMO RELLENAR CADA MEMORY ITEM
+%  Sustituye \contenidopendiente por el texto literal, usando:
+%
+%    \condicion{Texto}          Condición o apartado (barra de color)
+%    \aviso{Texto}              Clasificación por aviso (no sangra lo de debajo)
+%    \accion{ELEMENTO}{ACCIÓN}  Línea con puntos: ELEMENTO ..... ACCIÓN
+%    \texto{Frase}              Acción o frase sin línea de puntos
+%    \nota{Texto}               Nota en recuadro gris
+%    \begin{anidado}...\end{anidado}   Condición dentro de otra (sangrado)
+%
+%  Si el callout se deja vacío {}, aparece "CALLOUT PENDIENTE".
+%  Para un item sin callout bajo el título: \begin{sincallout} antes de
+%  memoryitem y \end{sincallout} después; el callout se pone dentro del
+%  contenido con \calloutlinea{TEXTO}.
+%  Si el contenido no cabe en una página, pasa solo a la siguiente
+%  y el título y el callout se repiten arriba.
+%  Caracteres especiales: escribe \& \% \# \_ en lugar de & % # _
+% =====================================================================
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{textcomp}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec} % Latin Modern por defecto
+\fi
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage[a4paper,left=18mm,right=18mm,top=66mm,bottom=20mm,
+            headheight=48mm,headsep=8mm,footskip=10mm]{geometry}
+\usepackage{xcolor}
+\usepackage[skins]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Memory Items A320}}
+
+% ---------- Colores ----------
+\definecolor{rojo}{HTML}{B3181E}
+\definecolor{ambar}{HTML}{F2A900}
+\definecolor{tinta}{HTML}{1A1F26}
+\definecolor{gris}{HTML}{6B7280}
+\definecolor{grisclaro}{HTML}{F1F3F5}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\color{tinta}
+
+% ---------- Datos del memory item en curso ----------
+\newcommand{\mititulo}{}
+\newcommand{\micallout}{}
+\newcommand{\micolor}{rojo}
+\newcommand{\micolortexto}{white}
+\newcounter{primerapagina}
+
+% ---------- Cabecera: título y callout en todas las páginas ----------
+\newif\ifconcallout \concallouttrue
+\newcommand{\cabecera}{%
+  \begin{minipage}[b]{\textwidth}%
+    \begin{tcolorbox}[enhanced,colback=\micolor,colframe=\micolor,
+        coltext=\micolortexto,sharp corners,boxrule=0pt,
+        height=22mm,valign=center,halign=center,left=4mm,right=4mm,
+        top=0mm,bottom=0mm,before skip=0pt,after skip=0pt]
+      \fontsize{21}{24}\selectfont\bfseries\mititulo
+      \ifnum\value{page}>\value{primerapagina}%
+        \ {\normalsize\mdseries(cont.)}%
+      \fi
+    \end{tcolorbox}%
+    \ifconcallout
+    \vspace{4mm}%
+    \ifx\micallout\empty
+      \begin{tcolorbox}[enhanced,colback=white,colframe=white,boxrule=0pt,
+          borderline={0.8pt}{0pt}{gris,dashed},sharp corners,
+          coltext=gris,height=18mm,valign=center,halign=center,
+          before skip=0pt,after skip=0pt]
+        \large CALLOUT PENDIENTE
+      \end{tcolorbox}%
+    \else
+      \begin{tcolorbox}[enhanced,colback=white,colframe=\micolor,
+          boxrule=1.6pt,sharp corners,coltext=tinta,
+          height=18mm,valign=center,halign=center,top=0mm,bottom=0mm,
+          before skip=0pt,after skip=0pt]
+        {\footnotesize\color{gris}CALLOUT\par}\vspace{1mm}
+        {\fontsize{19}{21}\selectfont\bfseries ``\micallout''\par}
+      \end{tcolorbox}%
+    \fi
+    \fi
+  \end{minipage}}
+
+% Páginas sin callout bajo el título (el contenido empieza más arriba)
+\newenvironment{sincallout}{%
+  \newgeometry{left=18mm,right=18mm,top=44mm,bottom=20mm,
+               headheight=26mm,headsep=8mm,footskip=10mm}%
+  \global\concalloutfalse
+}{\restoregeometry\global\concallouttrue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{\cabecera}
+\fancyfoot[C]{\small\color{gris}\thepage}
+
+% ---------- \begin{memoryitem}[rojo|ambar]{TÍTULO}{CALLOUT} ----------
+\newenvironment{memoryitem}[3][rojo]{%
+  \clearpage
+  \gdef\mititulo{#2}%
+  \gdef\micallout{#3}%
+  \gdef\micolor{#1}%
+  \gdef\micolortexto{white}%
+  \def\tmpcolor{#1}\def\tmpambar{ambar}%
+  \ifx\tmpcolor\tmpambar\gdef\micolortexto{tinta}\fi
+  \setcounter{primerapagina}{\value{page}}%
+  \phantomsection\addcontentsline{toc}{section}{#2}%
+  \fontsize{15}{20}\selectfont
+}{\clearpage}
+
+% ---------- Elementos de contenido ----------
+\newcommand{\condicion}[1]{%
+  \par\addvspace{6mm}%
+  \begin{tcolorbox}[enhanced,colback=grisclaro,colframe=grisclaro,
+      boxrule=0pt,sharp corners,borderline west={2mm}{0pt}{\micolor},
+      left=5mm,right=3mm,top=2mm,bottom=2mm,
+      before skip=0pt,after skip=3mm]
+    \raggedright\bfseries #1
+  \end{tcolorbox}\nopagebreak}
+
+% Si no cabe todo en una línea, la acción pasa a la siguiente, a la derecha
+\newlength{\anchoaccion}
+\newcommand{\accion}[2]{%
+  \par\addvspace{4mm}%
+  \settowidth{\anchoaccion}{#1\ .....\ \textbf{#2}}%
+  \ifdim\anchoaccion<\linewidth
+    \mbox{#1}\ \dotfill\ \mbox{\bfseries #2}\par
+  \else
+    {\raggedright #1\par}\nopagebreak
+    \hspace*{8mm}\dotfill\ %
+    \settowidth{\anchoaccion}{\textbf{#2}}%
+    \ifdim\anchoaccion>0.8\linewidth \setlength{\anchoaccion}{0.8\linewidth}\fi
+    \parbox[t]{\anchoaccion}{\raggedleft\bfseries #2}\par
+  \fi}
+
+\newcommand{\texto}[1]{\par\addvspace{4mm}{\raggedright #1\par}}
+
+\newcommand{\nota}[1]{%
+  \par\addvspace{6mm}%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=gris,boxrule=0.6pt,
+      sharp corners,left=4mm,right=4mm,top=2mm,bottom=2mm,
+      before skip=0pt,after skip=3mm]
+    \fontsize{12}{16}\selectfont\textbf{Nota:} #1
+  \end{tcolorbox}}
+
+% Aviso: clasifica el contenido, no es una condición. Lo que va debajo
+% no se sangra
+\newcommand{\aviso}[1]{%
+  \par\addvspace{6mm}%
+  \begin{tcolorbox}[enhanced,colback=\micolor,colframe=\micolor,
+      coltext=\micolortexto,boxrule=0pt,sharp corners,
+      left=5mm,right=3mm,top=1.5mm,bottom=1.5mm,
+      before skip=0pt,after skip=3mm]
+    \raggedright\bfseries #1
+  \end{tcolorbox}\nopagebreak}
+
+% Callout discreto dentro del contenido
+\newcommand{\calloutlinea}[1]{%
+  \par\addvspace{3mm}%
+  {\fontsize{12}{16}\selectfont{\color{gris}Callout:} \textbf{``#1''}\par}}
+
+% Línea fina que separa el texto común a todo el memory item
+\newcommand{\separador}{%
+  \par\addvspace{6mm}{\color{gris}\hrule height 0.6pt}\vspace{2mm}}
+
+% Bloque sangrado para una condición que depende de la anterior
+\newenvironment{anidado}{%
+  \par\addvspace{5mm}%
+  \begin{tcolorbox}[enhanced,colback=white,colframe=white,boxrule=0pt,
+      sharp corners,left=0mm,right=0mm,top=0mm,bottom=0mm,
+      boxsep=0mm,left skip=12mm,before skip=0pt,after skip=8mm]
+}{\end{tcolorbox}}
+
+% Relleno provisional: muestra el estilo hasta tener el texto literal
+\newcommand{\contenidopendiente}{%
+  {\color{gris}%
+   \condicion{[Condición o apartado]}
+   \accion{[ELEMENTO]}{[ACCIÓN]}
+   \accion{[ELEMENTO]}{[ACCIÓN]}
+   \texto{[Frase sin línea de puntos]}
+   \nota{[Contenido literal del FCOM pendiente]}}}
+
+% =====================================================================
+\begin{document}
+
+\begin{memoryitem}{LOSS OF BRAKING}{LOSS OF BRAKING}
+  \condicion{If no braking:}
+  \accion{REV}{MAX}
+  \accion{BRAKE PEDALS}{RELEASE}
+  \accion{A/SKID OFF}{ORDER}
+  \accion{A/SKID \& N/W STRG}{OFF}
+  \accion{BRAKE PEDALS}{PRESS}
+  \accion{MAX BRK PR}{1000 PSI}
+  \begin{anidado}
+    \condicion{If still no braking:}
+    \accion{PARK BRAKE}{USE}
+    \texto{\textit{Use short successive parking brake applications to stop the aircraft.}}
+  \end{anidado}
+\end{memoryitem}
+
+\begin{memoryitem}{EMER DESCENT}{EMERGENCY DESCENT}
+  \accion{CREW OXY MASKS}{USE}
+  \accion{SIGNS}{ON}
+  \accion{EMER DESCENT}{INITIATE}
+  \begin{anidado}
+    \condicion{If A/THR not active:}
+    \accion{THR LEVERS}{IDLE}
+  \end{anidado}
+  \accion{SPD BRK}{FULL}
+\end{memoryitem}
+
+\begin{memoryitem}{STALL RECOVERY}{STALL, I HAVE CONTROL}
+  \accion{NOSE DOWN PITCH CONTROL}{APPLY}
+  \accion{BANK}{WINGS LEVEL}
+  \begin{anidado}
+    \condicion{When out of stall (no longer stall indications)~:}
+    \accion{THRUST}{INCREASE SMOOTHLY AS NEEDED}
+    \accion{SPEEDBRAKES}{CHECK RETRACTED}
+    \accion{FLIGHT PATH}{RECOVER SMOOTHLY}
+    \begin{anidado}
+      \condicion{If in clean configuration and below 20~000~ft~:}
+      \accion{FLAPS 1}{SELECT}
+    \end{anidado}
+  \end{anidado}
+\end{memoryitem}
+
+\begin{memoryitem}{STALL WARNING AT LIFT OFF}{STALL, TOGA 15º}
+  \accion{THRUST}{TOGA}
+  \texto{At the same time:}
+  \begin{anidado}
+    \accion{PITCH ATTITUDE}{15~°}
+    \accion{BANK}{WINGS LEVEL}
+  \end{anidado}
+\end{memoryitem}
+
+\begin{memoryitem}{UNRELIABLE SPEED INDICATION}{UNRELIABLE SPEED}
+  \condicion{If the safe conduct of the flight is impacted:}
+  \accion{AP}{OFF}
+  \accion{A/THR}{OFF}
+  \accion{FD}{OFF}
+  \texto{PITCH/THRUST:}
+  \begin{anidado}
+    \accion{Below THRUST RED ALT}{15° / TOGA}
+    \accion{Above THRUST RED ALT and Below FL~100}{10° / CLB}
+    \accion{Above THRUST RED ALT and Above FL~100}{5° / CLB}
+  \end{anidado}
+  \accion{FLAPS (if CONF 0(1)(2)(3))}{MAINTAIN CURRENT CONF}
+  \accion{FLAPS (if CONF FULL)}{SELECT CONF 3 AND MAINTAIN}
+  \accion{SPEEDBRAKES}{CHECK RETRACTED}
+  \accion{L/G}{UP}
+  \texto{When at, or above MSA or Circuit Altitude: Level off for troubleshooting.}
+\end{memoryitem}
+
+\begin{sincallout}
+\begin{memoryitem}[ambar]{TAWS CAUTION}{}
+  % --- Página 1: avisos de terreno y obstáculos ---
+  \aviso{\mbox{“TERRAIN TERRAIN”} - \mbox{“TOO LOW TERRAIN”} - \mbox{“TERRAIN AHEAD”} - \mbox{“CAUTION TERRAIN”} - \mbox{“OBSTACLE AHEAD”} - \mbox{“CAUTION OBSTACLE”}}
+  \condicion{During night or IMC conditions:}
+  \calloutlinea{PULL UP TOGA}
+  \texto{Simultaneously:}
+  \begin{anidado}
+    \accion{AP}{OFF}
+    \accion{PITCH}{PULL UP}
+    \accion{THRUST LEVERS}{TOGA}
+    \accion{SPEED BRAKE LEVER}{CHECK RETRACTED}
+    \accion{BANK}{WINGS LEVEL or ADJUST}
+  \end{anidado}
+  \texto{DO NOT CHANGE CONFIGURATION (SLATS/FLAPS, GEAR) UNTIL CLEAR OF OBSTACLE.}
+  \condicion{During daylight and VMC conditions, with terrain and obstacles clearly in sight:}
+  \accion{FLIGHT PATH}{ADJUST}
+  \newpage
+  % --- Página 2: resto de avisos ---
+  \aviso{“SINK RATE”}
+  \condicion{Above 1~000~ft AAL IMC or above 500~ft AAL VMC:}
+  \accion{FLIGHT PATH}{ADJUST}
+  \condicion{Below 1~000~ft AAL IMC or below 500~ft AAL VMC:}
+  \accion{GO-AROUND}{CONSIDER}
+  \aviso{“DON’T SINK”}
+  \accion{FLIGHT PATH}{ADJUST}
+  \aviso{“TOO LOW GEAR” or “TOO LOW FLAPS”}
+  \accion{GO-AROUND}{PERFORM}
+  \aviso{“GLIDESLOPE”}
+  \condicion{Above 1~000~ft AAL IMC or above 500~ft AAL VMC:}
+  \accion{FLIGHT PATH}{ADJUST}
+  \begin{anidado}
+    \condicion{When conditions require a deliberate approach below glideslope:}
+    \accion{G/S MODE}{OFF}
+  \end{anidado}
+  \condicion{Below 1~000~ft AAL IMC or below 500~ft AAL VMC:}
+  \accion{GO-AROUND}{CONSIDER}
+\end{memoryitem}
+\end{sincallout}
+
+\begin{memoryitem}{TAWS WARNING}{PULL UP TOGA}
+  \condicion{If the TAWS triggers one of the PULL UP alerts:}
+  \texto{Simultaneously:}
+  \begin{anidado}
+    \accion{AP}{OFF}
+    \accion{PITCH}{PULL UP}
+    \texto{Pull up to full backstick and maintain in that position.}
+    \accion{THRUST LEVERS}{TOGA}
+    \accion{SPEED BRAKE LEVER}{CHECK RETRACTED}
+    \accion{BANK}{WINGS LEVEL or ADJUST}
+  \end{anidado}
+  \texto{DO NOT CHANGE CONFIGURATION (SLATS/FLAPS, GEAR) UNTIL CLEAR OF OBSTACLE.}
+\end{memoryitem}
+
+\begin{memoryitem}[ambar]{TCAS CAUTION -- TRAFFIC ADVISORY}{TCAS BLUE}
+  \accion{TCAS mode}{CHECK ARMED}
+  \begin{anidado}
+    \condicion{If the A/THR is off:}
+    \accion{AUTOTHRUST}{ON}
+  \end{anidado}
+\end{memoryitem}
+
+\begin{sincallout}
+\begin{memoryitem}{TCAS -- RESOLUTION ADVISORY}{}
+  % --- Página 1: modo AP/FD TCAS disponible ---
+  \condicion{If the AP/FD TCAS mode is available:}
+  \begin{anidado}
+    \condicion{All RA, except any CLIMB RA during approach in CONF 3 or FULL:}
+    \begin{anidado}
+      \condicion{If the AP is OFF:}
+      \accion{FD ORDERS}{FOLLOW}
+      \texto{The AP can be engaged.}
+    \end{anidado}
+    \accion{VERTICAL SPEED}{MONITOR}
+    \condicion{Any CLIMB RA during approach in CONF 3 or FULL:}
+    \accion{GO-AROUND}{PERFORM}
+    \texto{Follow the SRS GA mode.}
+    \accion{VERTICAL SPEED}{MONITOR}
+  \end{anidado}
+  \texto{Respect stall, GPWS or windshear warnings.}
+  \accion{ATC}{NOTIFY}
+  \begin{anidado}
+    \condicion{When the “CLEAR OF CONFLICT” aural alert sounds:}
+    \accion{AP/FD}{MONITOR/FOLLOW}
+    \accion{ATC}{NOTIFY}
+    \accion{LATERAL AND VERTICAL GUIDANCE}{ADJUST}
+    \accion{SPEED}{ADJUST}
+  \end{anidado}
+  \newpage
+  % --- Página 2: modo AP/FD TCAS no disponible ---
+  \condicion{If the AP/FD TCAS mode is not available:}
+  \calloutlinea{TCAS, I HAVE CONTROL}
+  \begin{anidado}
+    \condicion{All RA, except CLIMB RA during approach in CONF 3 or FULL:}
+    \accion{AP (if engaged)}{OFF}
+    \accion{BOTH FDs}{OFF}
+    \texto{Respond promptly and smoothly.}
+    \accion{VERTICAL SPEED}{ADJUST or MAINTAIN}
+    \condicion{Any CLIMB RA during approach in CONF 3 or FULL:}
+    \accion{GO-AROUND}{PERFORM}
+    \texto{Follow the SRS GA mode.}
+    \accion{VERTICAL SPEED}{MONITOR}
+  \end{anidado}
+  \texto{Respect stall, GPWS or windshear warnings.}
+  \accion{ATC}{NOTIFY}
+  \begin{anidado}
+    \condicion{When the “CLEAR OF CONFLICT” aural alert sounds:}
+    \accion{ATC}{NOTIFY}
+    \accion{LATERAL AND VERTICAL GUIDANCE}{ADJUST}
+    \accion{AP/FD}{AS RQRD}
+  \end{anidado}
+\end{memoryitem}
+\end{sincallout}
+
+\begin{sincallout}
+\begin{memoryitem}{WINDSHEAR WARNING -- REACTIVE WINDSHEAR}{}
+  \condicion{At Takeoff:}
+  \begin{anidado}
+    \condicion{Before V1:}
+    \texto{If there are significant variations in airspeed, and in airspeed trend below the indicated V1, reject the takeoff.}
+    \condicion{After V1:}
+    \accion{THR LEVERS}{TOGA}
+    \accion{REACHING VR}{ROTATE}
+    \accion{SRS ORDERS}{FOLLOW}
+  \end{anidado}
+  \condicion{When airborne, during initial climb, or at landing:}
+  \calloutlinea{WINDSHEAR TOGA}
+  \accion{THR LEVERS AT TOGA}{SET OR CONFIRM}
+  \accion{AP (if engaged)}{KEEP ON}
+  \accion{SRS ORDERS}{FOLLOW}
+  \separador
+  \texto{DO NOT CHANGE CONFIGURATION (SLATS/FLAPS, GEAR) UNTIL OUT OF WINDSHEAR.}
+  \texto{CAREFULLY MONITOR FLIGHT PATH AND SPEED.}
+  \texto{WHEN OUT OF WINDSHEAR, SMOOTHLY RECOVER NORMAL CLIMB.}
+\end{memoryitem}
+\end{sincallout}
+
+\end{document}
