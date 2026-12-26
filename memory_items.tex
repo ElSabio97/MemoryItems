@@ -38,6 +38,12 @@
 \usepackage{xcolor}
 \usepackage[skins]{tcolorbox}
 \usepackage{fancyhdr}
+\usepackage{tocloft}
+\renewcommand{\contentsname}{ÍNDICE}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftbeforesecskip}{10pt}
+\renewcommand{\cftdotsep}{4.5}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Memory Items A320}}
 
@@ -195,6 +201,11 @@
 
 % =====================================================================
 \begin{document}
+\clearpage
+\newgeometry{left=18mm,right=18mm,top=28mm,bottom=20mm}
+\thispagestyle{empty}
+\tableofcontents
+\restoregeometry
 
 \begin{memoryitem}{LOSS OF BRAKING}{LOSS OF BRAKING}
   \condicion{If no braking:}
