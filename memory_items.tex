@@ -38,6 +38,12 @@
 \usepackage{xcolor}
 \usepackage[skins]{tcolorbox}
 \usepackage{fancyhdr}
+\usepackage{tocloft}
+\renewcommand{\contentsname}{ÍNDICE}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftbeforesecskip}{10pt}
+\renewcommand{\cftdotsep}{4.5}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Memory Items A320}}
 
@@ -195,6 +201,11 @@
 
 % =====================================================================
 \begin{document}
+\clearpage
+\newgeometry{left=18mm,right=18mm,top=28mm,bottom=20mm}
+\thispagestyle{empty}
+\tableofcontents
+\restoregeometry
 
 \begin{memoryitem}{LOSS OF BRAKING}{LOSS OF BRAKING}
   \condicion{If no braking:}
@@ -318,7 +329,7 @@
   \texto{DO NOT CHANGE CONFIGURATION (SLATS/FLAPS, GEAR) UNTIL CLEAR OF OBSTACLE.}
 \end{memoryitem}
 
-\begin{memoryitem}[ambar]{TCAS CAUTION -- TRAFFIC ADVISORY}{TCAS BLUE}
+\begin{memoryitem}[ambar]{TCAS CAUTION -- TRAFFIC ADVISORY}{TCAS BLUE / TCAS, I HAVE CONTROL}
   \accion{TCAS mode}{CHECK ARMED}
   \begin{anidado}
     \condicion{If the A/THR is off:}
@@ -355,7 +366,6 @@
   \newpage
   % --- Página 2: modo AP/FD TCAS no disponible ---
   \condicion{If the AP/FD TCAS mode is not available:}
-  \calloutlinea{TCAS, I HAVE CONTROL}
   \begin{anidado}
     \condicion{All RA, except CLIMB RA during approach in CONF 3 or FULL:}
     \accion{AP (if engaged)}{OFF}
